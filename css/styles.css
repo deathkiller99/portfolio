@@ -7,15 +7,17 @@
   --bg-elevated: #13151c;
   --bg-elevated-hover: #191c25;
   --border: #22262f;
+  --rule: #2a2e38;
   --text: #e9ebf1;
-  --text-muted: #9aa0ae;
-  --text-faint: #676d7a;
+  --text-muted: #aeb3bf;
+  --text-faint: #80869a;
   --accent: #3b82f6;
   --accent-rgb: 59, 130, 246;
   --accent-soft: rgba(59, 130, 246, 0.14);
   --accent-border: rgba(59, 130, 246, 0.35);
 
   --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -25,12 +27,21 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --space-11: 160px;
 
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
 
   --content-max-width: 1240px;
+  /* Top padding of the page — shrinks on short (laptop) viewports. */
+  --page-top: clamp(32px, 8svh, 64px);
+  /* The page's one column grid: label | content | figure. Work rows,
+     the About paragraph and the credential rows all use it, so every
+     content column starts on the same x. */
+  --ledger-cols: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
   --transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
 
   color-scheme: dark;
@@ -45,9 +56,10 @@
   --bg-elevated: #ece7d9;
   --bg-elevated-hover: #e3dcca;
   --border: #dcd5c2;
+  --rule: #d2cab5;
   --text: #14161c;
-  --text-muted: #565b66;
-  --text-faint: #8a8f99;
+  --text-muted: #4f545e;
+  --text-faint: #62676f;
   --accent: #1d4ed8;
   --accent-rgb: 29, 78, 216;
   --accent-soft: rgba(29, 78, 216, 0.10);
@@ -62,16 +74,12 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Browser-default surfaces, themed from the palette instead of left at
-   browser defaults — text selection, scrollbar, and keyboard focus. */
 ::selection {
   background: var(--accent);
   color: var(--bg);
 }
 
-/* Scrollbar hidden entirely (page still scrolls normally, just no
-   visible track/thumb) — Firefox via scrollbar-width, legacy Edge/IE via
-   -ms-overflow-style, WebKit/Chromium via the ::-webkit-scrollbar rule. */
+/* Scrollbar hidden entirely (page still scrolls normally). */
 html {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -83,10 +91,10 @@ html {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
@@ -109,48 +117,50 @@ body {
   min-height: 100dvh;
 }
 
-/* Faint ambient glow + grain — decorative, sits behind all content.
+/* Ambient glow + grain — decorative, sits behind all content.
    z-index is a small POSITIVE value, not negative: a negative z-index on
-   a real stacking-context-forming box (position:fixed always forms one)
-   paints behind body's own solid background and becomes invisible — this
-   was confirmed by direct pixel sampling while debugging this exact rule.
-   `.main`/`.site-footer` are given an explicitly higher z-index so real
-   content still always paints above this. */
+   a stacking-context-forming box paints behind body's own solid
+   background and becomes invisible (confirmed by pixel sampling).
+   `.main`/`.site-footer` get an explicitly higher z-index so real content
+   always paints above these. */
 body::before,
 body::after {
   content: '';
-  position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
 
-/* Same two-corner wash in both themes — a soft accent rise from the
-   bottom-left and bottom-right toward center, subtle by design. Dark and
-   light use different literal rgba() values (rather than the shared
-   --accent-soft token) so each can be tuned to its own background:
-   dark needs less alpha to read as equally subtle, since color shows up
-   more readily against near-black than against the light theme's cream. */
+/* The glow is position:absolute (not fixed) so it belongs to the hero —
+   it resolves against the initial containing block (the first viewport)
+   and scrolls away with it. A fixed glow read as a vignette stuck to the
+   bottom of the screen on every section. Masked to fade out at its
+   bottom edge so it never ends in a visible line. */
 body::before {
+  position: absolute;
+  height: 120dvh;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
   background:
-    radial-gradient(600px 480px at 0% 100%, rgba(59, 130, 246, 0.16), transparent 65%),
-    radial-gradient(600px 480px at 100% 100%, rgba(59, 130, 246, 0.16), transparent 65%);
+    radial-gradient(720px 520px at 82% 8%, rgba(59, 130, 246, 0.13), transparent 70%),
+    radial-gradient(640px 420px at 0% 92%, rgba(59, 130, 246, 0.07), transparent 70%);
 }
 
 :root[data-theme="light"] body::before {
   background:
-    radial-gradient(600px 480px at 0% 100%, rgba(29, 78, 216, 0.15), transparent 65%),
-    radial-gradient(600px 480px at 100% 100%, rgba(29, 78, 216, 0.15), transparent 65%);
+    radial-gradient(720px 520px at 82% 8%, rgba(29, 78, 216, 0.12), transparent 70%),
+    radial-gradient(640px 420px at 0% 92%, rgba(29, 78, 216, 0.07), transparent 70%);
 }
 
 body::after {
+  position: fixed;
   opacity: 0.035;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---------------------------------------------------------
-   Scroll-reveal (hero, project categories)
+   Scroll-reveal
 --------------------------------------------------------- */
 .reveal {
   opacity: 0;
@@ -163,10 +173,6 @@ body::after {
   transform: translateY(0);
 }
 
-.category.reveal:nth-of-type(1) { transition-delay: 0ms; }
-.category.reveal:nth-of-type(2) { transition-delay: 80ms; }
-.category.reveal:nth-of-type(3) { transition-delay: 160ms; }
-
 a {
   color: inherit;
   text-decoration: none;
@@ -175,7 +181,7 @@ a {
 ul { list-style: none; margin: 0; padding: 0; }
 
 /* ---------------------------------------------------------
-   Floating theme toggle
+   Floating theme toggle + back-to-top
 --------------------------------------------------------- */
 .theme-toggle-float {
   position: fixed;
@@ -184,10 +190,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   z-index: 20;
 }
 
-/* Bottom-right, opposite corner from the theme toggle — deliberately, so
-   it can never repeat the toggle/accordion overlap bug fixed earlier.
-   Hidden until initBackToTop() (script.js) reveals it once Hero has
-   scrolled out of view. */
+/* Bottom-right, opposite corner from the theme toggle. Hidden until
+   initBackToTop() (script.js) reveals it once Hero has scrolled away. */
 .back-to-top {
   position: fixed;
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
@@ -196,20 +200,20 @@ ul { list-style: none; margin: 0; padding: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--bg-elevated);
+  background: var(--bg);
   border: 1px solid var(--border);
-  color: var(--text-muted);
+  color: var(--text-faint);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
 }
 
 .back-to-top svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .back-to-top.is-visible {
@@ -232,7 +236,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   margin: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--bg-elevated);
+  background: var(--bg);
   cursor: pointer;
   transition: border-color var(--transition);
 }
@@ -247,18 +251,15 @@ ul { list-style: none; margin: 0; padding: 0; }
   width: 14px;
   height: 14px;
   transform: translateY(-50%);
-  color: var(--text-muted);
+  color: var(--text-faint);
   pointer-events: none;
 }
 
-.theme-toggle-icon-sun {
-  left: 6px;
-}
+.theme-toggle-icon-sun { left: 6px; }
+.theme-toggle-icon-moon { right: 6px; }
 
-.theme-toggle-icon-moon {
-  right: 6px;
-}
-
+/* Neutral by default, accent only on hover — the toggle is chrome and
+   shouldn't be the brightest thing on screen. */
 .theme-toggle-thumb {
   position: absolute;
   top: 3px;
@@ -266,48 +267,472 @@ ul { list-style: none; margin: 0; padding: 0; }
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--text-muted);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  transition: left var(--transition);
+  transition: left var(--transition), background var(--transition);
 }
 
-/* Thumb position is driven directly by the root theme attribute (not the
-   button's own state), since that attribute is already set synchronously
-   before paint by the inline head script — this avoids any flash/jump on
-   page load that driving it off aria-checked + JS would risk. */
+.theme-toggle:hover .theme-toggle-thumb {
+  background: var(--accent);
+}
+
+/* Thumb position is driven directly by the root theme attribute (set
+   before paint by the inline head script) — no flash/jump on load. */
 :root[data-theme="light"] .theme-toggle-thumb {
   left: 3px;
 }
 
 /* ---------------------------------------------------------
-   Reusable section heading (Experience / Education / etc.)
+   Type system — all serif display type is set at regular weight.
+   - .section-title: each top-level section's serif H2
+   - .subhead: the one H3 style for every subsection (Work's groups and
+     About's Experience / Education / Outside of Work)
+   - .project-title: H4, a clear step below .subhead
 --------------------------------------------------------- */
-.section-heading {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 var(--space-4);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.timeline-item {
+.section-head {
+  margin-bottom: var(--space-9);
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.8vw, 54px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
+  max-width: 20ch;
+  margin: 0;
+}
+
+.subhead {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--text);
+  margin: 0 0 var(--space-5);
+}
+
+/* ---------------------------------------------------------
+   Main / hero
+--------------------------------------------------------- */
+.main {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  padding: var(--page-top) var(--space-7) var(--space-8);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Two-column grid: name, then headline + meta + CTA on the left; the
+   portrait on the right spans both rows and stretches to their combined
+   height, so its top sits on the name and its bottom on the CTA. The
+   section keeps its full-viewport min-height (Work stays below the fold)
+   and the composition is vertically centred inside it.
+
+   Everything in the hero scales with viewport HEIGHT as well as width
+   (the `svh` terms in --hero-name and the spacing clamps). Width-only
+   sizing broke on laptops running Windows display scaling (125-150%),
+   where the usable viewport is only ~550-650px tall: the name and photo
+   pushed the CTA to the bottom edge and the photo past the fold. Check
+   any hero change at ~1280x560 as well as on a large monitor. */
+.hero {
+  --hero-name: clamp(44px, min(9vw, 15svh), 132px);
+  --hero-photo-w: min(400px, 28vw, 60svh);
+  position: relative;
+  min-height: calc(100svh - var(--page-top) - var(--space-8));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hero-photo-w);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "name  photo"
+    "text  photo";
+  align-content: center;
+  column-gap: var(--space-9);
+}
+
+.hero .name { grid-area: name; }
+.hero-text { grid-area: text; }
+
+/* Neutral card treatment, no color halo (a blue halo was rejected). A
+   light desaturation pulls the warm daylight photo toward the page's cool
+   palette without looking filtered. margin-top in em (against the name's
+   font-size) drops the photo's top edge onto the name's cap height. */
+.hero-photo {
+  grid-area: photo;
+  position: relative;
+  align-self: stretch;
+  font-size: var(--hero-name);
+  margin-top: 0.16em;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="light"] .hero-photo {
+  box-shadow: 0 30px 60px -34px rgba(20, 22, 28, 0.35);
+}
+
+/* Absolutely positioned so the image's own intrinsic height never
+   contributes to the grid rows — the photo takes exactly the height of
+   the text block beside it, instead of forcing the hero taller. */
+.hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  display: block;
+  filter: saturate(0.78) contrast(1.04) brightness(0.96);
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-size: var(--hero-name);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  margin: 0 0 clamp(20px, 5svh, 48px);
+}
+
+.name-line {
+  display: block;
+}
+
+/* Regular-weight serif: secondary to the name by size, not by dimming. */
+.headline {
+  font-family: var(--font-serif);
+  font-size: clamp(18px, min(1.85vw, 3.6svh), 26px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  max-width: 34ch;
+  margin: 0;
+}
+
+.hero-meta {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin: clamp(16px, 3.5svh, 32px) 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.hero-meta-item.is-primary {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.hero-meta-item + .hero-meta-item {
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--rule);
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: clamp(20px, 5svh, 48px);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  transition: color var(--transition);
+}
+
+.hero-cta-arrow {
+  color: var(--accent);
+  transition: transform var(--transition);
+}
+
+.hero-cta:hover {
+  color: var(--accent);
+}
+
+.hero-cta:hover .hero-cta-arrow {
+  transform: translateY(3px);
+}
+
+/* ---------------------------------------------------------
+   Section rhythm — top-level sections get far more space than
+   subsections, so the hierarchy reads from spacing alone.
+--------------------------------------------------------- */
+.projects,
+.about-section {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-10);
+}
+
+.projects {
+  margin-top: var(--space-8);
+  min-height: 100dvh;
+}
+
+.about-section {
+  margin-top: var(--space-8);
+}
+
+.contact {
+  margin-top: var(--space-11);
+}
+
+/* ---------------------------------------------------------
+   Work — one ledger for every project:
+   [tags + title] [summary / cover / links] [outcome figure]
+   The 4fr / 6fr / 2fr split shares its first boundary with About's
+   4fr / 8fr grids below, so the page has one content column edge.
+--------------------------------------------------------- */
+.category + .category {
+  margin-top: var(--space-9);
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: var(--ledger-cols);
+  column-gap: var(--space-7);
+  padding: var(--space-6) 0;
   border-bottom: 1px solid var(--border);
 }
 
-.timeline-item:last-child {
+.category-panel > .project-row:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+/* The very last row of Work drops its rule — About's section rule follows
+   right after, and two parallel hairlines read as a glitch. */
+.category:last-child .project-row:last-child {
   border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
+}
+
+.project-tags {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  color: var(--text-faint);
+}
+
+.project-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--text);
+}
+
+.project-title-link {
+  transition: color var(--transition);
+}
+
+.project-title-link:hover {
+  color: var(--accent);
+}
+
+.project-format {
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  color: var(--text-faint);
+}
+
+.project-blurb {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Outcome figure column — empty for projects without a real figure. */
+.project-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.project-figure-value {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.project-figure-label {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Deck cover on a uniform dark mat, so bright and dark covers sit
+   together; dimmed slightly at rest, full strength on hover. */
+.project-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 340px);
+  aspect-ratio: 16 / 10;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.project-thumb img,
+.project-thumb iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: contain;
+}
+
+.project-thumb img {
+  opacity: 0.85;
+  transition: opacity var(--transition), transform 500ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.project-row:hover .project-thumb img {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-6);
+}
+
+.project-link {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.project-link.is-primary {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.project-link-arrow {
+  margin-left: 6px;
+  color: var(--accent);
+}
+
+.project-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.category-empty {
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: var(--space-5) 0;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------
+   About
+--------------------------------------------------------- */
+.about-intro {
+  margin: 0 0 var(--space-10);
+}
+
+.about-intro .section-head {
+  margin: 0;
+}
+
+/* Both intro paragraphs share one style — same serif, size, colour and
+   left edge — reading as a single statement. (They were briefly a large
+   serif lead plus a smaller offset sans paragraph; the owner found the
+   mixed fonts/sizes/alignment disjointed.) */
+.about-intro-text p {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--text);
+  max-width: 880px;
+  margin: 0;
+}
+
+.about-intro-text p + p {
+  margin-top: var(--space-5);
+}
+
+/* The page's one inline highlight — italic so it reads as emphasis, not
+   as a link. */
+.text-accent {
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* Experience and Education as full-width ledgers: logo, organisation and
+   role on one line each, so the two lists never sit unevenly side by side. */
+.about-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-9);
+  margin-bottom: var(--space-10);
+}
+
+/* Same --ledger-cols grid and gap as Work's ledger rows, so the role column
+   lines up with the project-summary column above it. The logo sits in
+   the first column's left gutter. */
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ledger-cols);
+  align-items: center;
+  column-gap: var(--space-7);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-item:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.timeline-text {
+  display: contents;
+}
+
+.timeline-org {
+  padding-left: 64px;
 }
 
 .timeline-logo {
-  flex-shrink: 0;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -20px;
   width: 40px;
   height: 40px;
   display: flex;
@@ -328,600 +753,115 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 
 .timeline-item:hover .timeline-logo {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   border-color: var(--accent-border);
-  box-shadow: 0 16px 26px -10px rgba(var(--accent-rgb), 0.5);
-}
-
-.timeline-text {
-  min-width: 0;
+  box-shadow: 0 12px 22px -10px rgba(var(--accent-rgb), 0.45);
 }
 
 .timeline-org {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   line-height: 1.4;
   color: var(--text);
 }
 
 .timeline-title {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
-/* ---------------------------------------------------------
-   Main / hero
---------------------------------------------------------- */
-.main {
-  position: relative;
-  z-index: 2;
-  flex: 1 0 auto;
-  padding: var(--space-8) var(--space-7) var(--space-8);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin: 0 auto;
-}
-
-/* .name / .hero-photo / .hero-text stack in plain block flow, in that DOM
-   order — the photo is pulled out of flow via position:absolute so it
-   doesn't affect the gap between name and hero-text at all (an earlier
-   version used grid-template-areas with the photo spanning both rows,
-   which forced the grid's auto row-sizing to inflate the *name* row to
-   fit the photo's 280px height — a large, wrong gap right after the
-   name). On mobile the override below simply switches .hero-photo back
-   to position:static, which drops it into normal flow exactly where it
-   already sits in the DOM: after the name, before the rest of the text. */
-.hero {
-  position: relative;
-  min-height: calc(100dvh - (var(--space-8) * 2));
-}
-
-.hero .name,
-.hero-text {
-  max-width: calc(100% - 280px - var(--space-7));
-}
-
-/* Plain bordered card, matching the size/treatment the site launched
-   with (280x280, neutral border, no color halo — see CLAUDE.md's "Hero
-   photo" section). A few other treatments (enlarged + bled off the
-   viewport edge, a radial-mask fade with no border at all) were tried in
-   pursuit of a more "integrated" feel and rejected. */
-.hero-photo {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 280px;
-  height: 280px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.6);
-}
-
-.hero-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.btn.hero-cta {
-  display: flex;
-  width: fit-content;
-  margin-top: var(--space-6);
-  font-weight: 700;
-}
-
-.name {
-  font-family: 'Source Serif 4', serif;
-  font-size: clamp(34px, 4vw, 46px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin: 0 0 var(--space-4);
-}
-
-.headline {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.55;
-  color: var(--text);
-  max-width: 44ch;
-  margin: 0;
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--accent);
-}
-
-.role-highlight {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: var(--space-5);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-}
-
-.role-highlight-line {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.role-highlight-line.is-secondary {
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-/* ---------------------------------------------------------
-   Buttons
---------------------------------------------------------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 13px 24px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--bg);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.5);
-}
-
-/* ---------------------------------------------------------
-   Projects — accordion categories
---------------------------------------------------------- */
-.projects,
-.contact {
-  padding-top: var(--space-8);
-  margin-top: var(--space-8);
-}
-
-.about-section {
-  padding-top: var(--space-6);
-}
-
-.projects,
-.about-section {
-  border-top: 1px solid var(--border);
-}
-
-.projects {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--space-4);
-  min-height: 100dvh;
-}
-
-.projects-heading {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.category {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  overflow: hidden;
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-}
-
-.category:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
-  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.4);
-}
-
-.category-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-5);
-  background: transparent;
-  border: none;
-  color: var(--text);
-  font-family: var(--font-sans);
+  grid-column: 2 / -1;
   font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--transition);
-}
-
-.category-toggle:hover {
-  background: var(--bg-elevated-hover);
-}
-
-.category-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.category-icon {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  transition: background var(--transition);
-}
-
-.category-toggle:hover .category-icon {
-  background: var(--accent-border);
-}
-
-.category-icon::before,
-.category-icon::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  transition: transform var(--transition);
-}
-
-.category-icon::before {
-  width: 12px;
-  height: 2px;
-}
-
-.category-icon::after {
-  width: 2px;
-  height: 12px;
-}
-
-.category-toggle[aria-expanded="true"] .category-icon::after {
-  transform: translate(-50%, -50%) rotate(90deg) scale(0);
-}
-
-/* Expand/collapse uses the grid-template-rows 0fr->1fr technique instead
-   of animating max-height/padding: those are layout properties that force
-   a reflow on every animation frame (and, with the old fixed max-height:
-   2000px, interpolate through a much larger range than the real content
-   ever needs). grid-template-rows animates the track size directly, and
-   .category-panel-grid's overflow:hidden gives it a 0 automatic minimum
-   size so it can actually collapse to nothing. */
-.category-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows var(--transition), opacity var(--transition);
-}
-
-.category-panel.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.category-panel[hidden] {
-  display: none;
-}
-
-.category-panel-grid {
-  min-height: 0;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-4);
-  padding: 0 var(--space-5) var(--space-5);
-}
-
-/* Project card */
-.project-card {
-  /* Caps how wide a single grid item can stretch when auto-fit collapses
-     unused tracks (e.g. a category with only one project) — without this,
-     a lone card would stretch to fill the entire row instead of matching
-     the card width seen when a row has enough cards to fill it on their
-     own (2-4 cards, e.g. Worldline/ESSEC & GrowthX). Below this cap,
-     multi-card rows are unaffected since their natural stretched width
-     already comes in under it. */
-  max-width: 360px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  background: var(--bg);
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-}
-
-.project-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent-border);
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.35);
-}
-
-.category-panel.is-open .project-card {
-  animation: card-in 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.category-panel.is-open .project-card:nth-child(1) { animation-delay: 60ms; }
-.category-panel.is-open .project-card:nth-child(2) { animation-delay: 120ms; }
-.category-panel.is-open .project-card:nth-child(3) { animation-delay: 180ms; }
-.category-panel.is-open .project-card:nth-child(4) { animation-delay: 240ms; }
-
-@keyframes card-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.project-thumb {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  margin-bottom: var(--space-3);
-}
-
-.project-thumb-pdf-label {
-  position: absolute;
-  bottom: var(--space-2);
-  left: var(--space-2);
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.project-thumb iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  /* Was pointer-events:none so clicks would fall through to the enclosing
-     card-link — but that also blocked scrolling/paging inside the native
-     PDF viewer entirely, which is the actual point of a preview. Letting
-     the iframe capture its own input means a click landing specifically
-     on the thumb no longer opens the file (the title/tags below still
-     do, and the card's hover-lift still fires over the thumb too, since
-     CSS :hover on the ancestor <a> isn't affected by the iframe's
-     pointer-events) — a fair trade for the preview actually being
-     scrollable. */
-}
-
-.project-thumb-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle at center, var(--accent-soft) 0%, transparent 70%),
-    var(--bg-elevated);
-}
-
-.project-thumb-glyph {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--accent);
-  opacity: 0.45;
-}
-
-.project-thumb-icon {
-  width: 42px;
-  height: 42px;
-  color: var(--accent);
-  opacity: 0.65;
-}
-
-.project-title {
-  font-size: 15px;
-  font-weight: 700;
-  margin: 0 0 var(--space-2);
-}
-
-.project-blurb {
-  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-muted);
-  line-height: 1.6;
-  margin: 0 0 var(--space-3);
-}
-
-.project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.project-tag {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.project-card-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.project-download-btn {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-top: var(--space-3);
-  padding: 8px 16px;
-  font-size: 12px;
-  background: transparent;
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.project-download-btn:hover {
-  background: var(--accent-soft);
-  transform: translateY(-2px);
-}
-
-.category-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 14px;
-  padding: var(--space-6) 0;
-}
-
-/* ---------------------------------------------------------
-   About page
---------------------------------------------------------- */
-.about-intro {
-  max-width: 640px;
-  margin: 0 auto var(--space-8);
-  text-align: center;
-}
-
-.about-heading {
-  font-family: 'Source Serif 4', serif;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--accent);
-  text-align: center;
-  margin: 0 0 var(--space-4);
-}
-
-.about-intro-text p {
-  font-size: 16px;
-  line-height: 1.75;
-  color: var(--text-muted);
-  text-align: justify;
-  text-align-last: left;
-  hyphens: auto;
-  margin: var(--space-4) 0 0;
-}
-
-.text-accent {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.about-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-7);
-  margin-bottom: var(--space-8);
 }
 
 .hobbies-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-}
-
-.hobby {
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-}
-
-.hobby-icon {
-  width: 26px;
-  height: 26px;
-  color: var(--accent);
-  margin-bottom: var(--space-3);
+  gap: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
 }
 
 .hobby-title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--text);
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
 .hobby-desc {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--text-muted);
   line-height: 1.6;
 }
 
 /* ---------------------------------------------------------
-   Contact page
+   Contact — the email as the one oversized line, LinkedIn and
+   phone as a quieter secondary row beneath it.
 --------------------------------------------------------- */
-.contact {
-  text-align: center;
+/* Kept quiet so the email below is the page's one finale moment. */
+.contact .section-head {
+  margin-bottom: var(--space-7);
 }
 
-.contact-headline {
-  font-family: 'Source Serif 4', serif;
-  font-size: clamp(20px, 2.4vw, 28px);
-  font-weight: 600;
-  line-height: 1.4;
-  margin: 0 auto var(--space-7);
-}
-
-/* Force a single line only once the viewport is comfortably wide enough
-   for it (~1000px+ of content width) — below that, let it wrap normally
-   rather than risk horizontal overflow. */
-@media (min-width: 1100px) {
-  .contact-headline {
-    white-space: nowrap;
-  }
+.contact .section-title {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.3;
+  color: var(--text-muted);
+  max-width: none;
 }
 
 .contact-list {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  border-top: 1px solid var(--rule);
 }
 
-.contact-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 234px;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  transition: transform var(--transition), border-color var(--transition);
+.contact-label {
+  display: block;
+  font-size: 14px;
+  color: var(--text-faint);
 }
 
-.contact-row:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
+.contact-primary {
+  display: block;
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-.contact-row-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.contact-primary-value {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.2vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
+  transition: color var(--transition);
+  overflow-wrap: anywhere;
+}
+
+.contact-primary:hover .contact-primary-value {
   color: var(--accent);
 }
 
+.contact-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-9);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
 .contact-row-value {
-  font-size: 15px;
-  font-weight: 600;
+  display: block;
+  margin-top: var(--space-2);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--text);
+  transition: color var(--transition);
+}
+
+.contact-row:hover .contact-row-value {
+  color: var(--accent);
 }
 
 /* ---------------------------------------------------------
@@ -932,77 +872,112 @@ ul { list-style: none; margin: 0; padding: 0; }
   z-index: 2;
   flex-shrink: 0;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  border-top: 1px solid var(--border);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-7) var(--space-7);
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-faint);
 }
 
 /* ---------------------------------------------------------
    Responsive
 --------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: var(--space-7);
+  }
+
+  .project-row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    row-gap: var(--space-4);
+  }
+
+  .timeline-item {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .project-figure {
+    grid-column: 2;
+  }
+
+  .project-figure:empty {
+    display: none;
+  }
+}
+
 @media (max-width: 800px) {
   .main {
     padding: var(--space-6) var(--space-4) var(--space-6);
   }
 
-  /* Below the desktop breakpoint, .main's own side padding (--space-4,
-     16px) is narrower than the toggle's fixed inset (--space-5, 24px),
-     so a viewport-fixed toggle would sit inside the Work accordion's
-     full-width clickable row area at whatever scroll position happens to
-     put a category near the top of the screen — a real touch-target
-     collision, not just a visual one, confirmed by design critique.
-     Switching to position:absolute here makes it scroll away with the
-     page instead of staying pinned, removing the possibility of it ever
-     overlapping Work. It resolves against the initial containing block
-     (there's no positioned ancestor — .theme-toggle-float is a plain
-     `<body>` child, not nested inside .hero), which is deliberate: an
-     earlier version nested it inside <section class="hero reveal">, and
-     .reveal's `transform` on that ancestor silently turned position:fixed
-     into acting like position:absolute relative to .hero on EVERY
-     viewport width, not just mobile — this is exactly the "a transform
-     on any ancestor becomes the containing block for a fixed descendant"
-     gotcha, and it's why the toggle ended up rendered on top of the hero
-     photo instead of the true top-right of the viewport. Do not nest this
-     element inside anything carrying `transform` (including .reveal)
-     ever again. Desktop keeps the persistent fixed toggle unmodified,
-     since .main's wider padding (--space-7, 48px) already clears the
-     toggle's inset there. */
+  /* Below this width the toggle scrolls away with the page instead of
+     staying pinned, so it can never sit over Work's content. Never nest
+     it inside anything with `transform` (including .reveal) — that turns
+     position:fixed into absolute relative to that ancestor. */
   .theme-toggle-float {
     position: absolute;
     top: var(--space-4);
     right: var(--space-4);
   }
 
+  /* Mobile order follows the DOM: name, photo, then the text. */
   .hero {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
     min-height: auto;
-    text-align: left;
   }
 
-  .hero .name,
-  .hero-text {
-    max-width: none;
-  }
+  .name { margin-bottom: 0; }
 
   .hero-photo {
-    position: static;
-    width: 160px;
-    height: 160px;
+    width: 220px;
+    aspect-ratio: 4 / 5;
+    margin-top: 0;
   }
 
-  .about-columns {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
+  .hero-cta { margin-top: var(--space-6); }
+
+  .hero-meta {
+    flex-direction: column;
+    gap: var(--space-1);
   }
+
+  .hero-meta-item + .hero-meta-item {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .project-row {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-title { grid-column: 1; }
+
+  .project-row { row-gap: var(--space-4); }
+
+  .project-figure {
+    grid-column: 1;
+  }
+
+  .section-head { margin-bottom: var(--space-7); }
+
+  .timeline-item {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+
+  .timeline-title { padding-left: 64px; }
 
   .hobbies-list {
     grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .contact-secondary { gap: var(--space-5); }
+
+  .site-footer {
+    padding: var(--space-6) var(--space-4);
   }
 }

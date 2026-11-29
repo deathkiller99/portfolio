@@ -6,22 +6,27 @@
  * {
  *   title: string,
  *   blurb: string,          // optional — 1-2 sentence summary. Omit entirely
- *                           // when the preview (PDF/thumbnail) speaks for itself.
- *   tags: string[],         // short labels shown as pills
- *   icon: string,           // optional — key into the ICONS map in script.js,
- *                           // used as the thumbnail for non-pdf projects instead
- *                           // of the generic first-letter glyph. See script.js
- *                           // for available keys; add a new one there first.
+ *                           // when the preview (PDF cover) speaks for itself.
+ *   tags: string[],         // short labels, shown as a quiet dot-separated kicker
+ *                           // line
+ *   metric: string,         // optional — headline outcome figure shown in the
+ *                           // row's right-hand column, e.g. '€37.5M'. Must
+ *                           // already appear in the project's own text.
+ *   metricLabel: string,    // optional — caption under the figure, e.g.
+ *                           // 'additional revenue by 2030'
  *   detail: {
  *     type: 'text',
  *     content: string       // shown directly on the card
  *   } | {
  *     type: 'pdf',
- *     pdfUrl: string        // path to a PDF in assets/work/, e.g. 'assets/work/capstone.pdf'
+ *     pdfUrl: string,       // path to a PDF in assets/work/, e.g. 'assets/work/capstone.pdf'
+ *     cover: string         // optional — first-page image (JPEG next to the
+ *                           // PDF) used as the card thumbnail, so the page
+ *                           // never has to load the full PDF just to preview it
  *   } | {
  *     type: 'link',
  *     url: string,          // external destination (e.g. a GitHub repo) —
- *                           // thumbnail/title/tags link here
+ *                           // title/tags link here
  *     downloadUrl: string,  // optional — path to a downloadable file (e.g.
  *                           // in assets/work/); renders a separate download
  *                           // button below the card, since a file type like
@@ -34,9 +39,10 @@
 window.PROJECTS = {
   work: [
     {
-      title: 'Strategy & Business Potential - Nordics',
-      tags: ['Worldline', 'Market Strategy'],
-      icon: 'growth',
+      title: 'Strategy & Business Potential — Nordics',
+      tags: ['Market Strategy'],
+      metric: '€37.5M',
+      metricLabel: 'additional revenue by 2030',
       detail: {
         type: 'text',
         content: 'I proposed a unified commerce solution for the Nordics, then backed it with market and competitor analysis across 4 countries, alongside market sizing and revenue forecasting to estimate €37.5M in additional revenue by 2030.'
@@ -44,8 +50,7 @@ window.PROJECTS = {
     },
     {
       title: 'AI Tooling for Enterprise GTM',
-      tags: ['Worldline', 'AI', 'GTM'],
-      icon: 'ai',
+      tags: ['AI', 'GTM'],
       detail: {
         type: 'text',
         content: 'Led the AI initiative for the GTM team, improving analysis, reporting, and sales enablement by building and deploying a suite of AI agents spanning competitive intelligence, battlecard generation, and internal reporting workflows.'
@@ -53,8 +58,9 @@ window.PROJECTS = {
     },
     {
       title: 'SoftPOS Business Case — France',
-      tags: ['Worldline', 'Payments Strategy'],
-      icon: 'pos',
+      tags: ['Payments Strategy'],
+      metric: '€8.37M',
+      metricLabel: 'additional potential revenue by 2029',
       detail: {
         type: 'text',
         content: 'I built a business case to decide between launching a full gateway SoftPOS solution or keeping the existing offer, running scenario analysis for the French market to identify €8.37M in additional potential revenue by 2029.'
@@ -67,7 +73,8 @@ window.PROJECTS = {
       tags: ['ESSEC', 'Marketing Strategy'],
       detail: {
         type: 'pdf',
-        pdfUrl: 'assets/work/essec-growthx/telmont-marketing-strategy.pdf'
+        pdfUrl: 'assets/work/essec-growthx/telmont-marketing-strategy.pdf',
+        cover: 'assets/work/essec-growthx/telmont-marketing-strategy.jpg'
       }
     },
     {
@@ -75,7 +82,8 @@ window.PROJECTS = {
       tags: ['ESSEC', 'B2B Marketing'],
       detail: {
         type: 'pdf',
-        pdfUrl: 'assets/work/essec-growthx/uipath-marketing-strategy.pdf'
+        pdfUrl: 'assets/work/essec-growthx/uipath-marketing-strategy.pdf',
+        cover: 'assets/work/essec-growthx/uipath-marketing-strategy.jpg'
       }
     },
     {
@@ -83,15 +91,15 @@ window.PROJECTS = {
       tags: ['GrowthX', 'Onboarding'],
       detail: {
         type: 'pdf',
-        pdfUrl: 'assets/work/essec-growthx/groww-onboarding-breakdown.pdf'
+        pdfUrl: 'assets/work/essec-growthx/groww-onboarding-breakdown.pdf',
+        cover: 'assets/work/essec-growthx/groww-onboarding-breakdown.jpg'
       }
     }
   ],
   personal: [
     {
-      title: 'Data Jobs Dashboard - PowerBI',
-      tags: ['PowerBI', 'BI', 'Analytics', 'Dashboard'],
-      icon: 'chart',
+      title: 'Data Jobs Dashboard — PowerBI',
+      tags: ['PowerBI', 'Analytics', 'Dashboard'],
       detail: {
         type: 'link',
         url: 'https://github.com/deathkiller99/Data_Jobs_Dashboard',

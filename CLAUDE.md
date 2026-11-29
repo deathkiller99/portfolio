@@ -57,12 +57,12 @@ Portfolio/
 │   └── styles.css          # design tokens + all styling
 ├── js/
 │   ├── projects-data.js     # project content (edit this to add/change projects) — included by index.html
-│   └── script.js            # rendering, accordion, scroll-reveal, ambient
-│                            #   beams animation, theme toggle — all page logic
+│   └── script.js            # project rendering, scroll-reveal, theme toggle,
+│                            #   back-to-top — all page logic
 ├── assets/
 │   ├── photo.jpg            # used once, in the Hero section
 │   ├── logos/                # institution logos used in About (essec.jpg, growthx.webp, etc.)
-│   └── work/                  # PDFs referenced by pdf-type projects, one subfolder per category:
+│   └── work/                  # PDFs (+ their cover JPEGs) for pdf-type projects, one subfolder per category:
 │       ├── essec-growthx/      #   school-category PDFs
 │       ├── worldline/           #   work-category PDFs
 │       └── personal/             #   personal-category PDFs
@@ -77,50 +77,78 @@ inline styles into the HTML.
 
 ## Single-page structure — sections, not pages
 
-There's no nav and no other HTML files to navigate to — everything is one
+There's no nav and no other HTML files to navigate to. Everything is one
 scroll down `index.html`:
 
-1. **Hero** (`<section id="hero">`) — name, headline, current role, and a
-   "View my work →" CTA that's a plain `href="#work"` anchor link (smooth
-   scrolling comes from `html { scroll-behavior: smooth; }` in `styles.css`
-   — no JS involved). A photo sits to its right on desktop; on mobile the
-   layout stacks with the **text first, photo second** (`flex-direction:
-   column`, not `column-reverse` — don't flip that back, it was a deliberate
-   fix so identity/positioning text leads on mobile too).
-2. **Work** (`<section id="work">`) — the project accordion.
-3. **About** (`<section id="about" class="about-section">`, wrapping three
-   inner sections — intro, Experience/Education columns, hobby cards).
-4. **Contact** (`<section id="contact">`).
+1. **Hero** (`<section id="hero">`) is a two-column grid:
+   - **Left column:** the name in large regular-weight serif (two lines,
+     `.name-line`), then the headline in a smaller regular serif, a meta
+     line (current role | school), and a "View my work ↓" text-link CTA.
+     The CTA is a plain `href="#work"` anchor; smooth scrolling comes from
+     `html { scroll-behavior: smooth; }`.
+   - **Right column:** the portrait spans both rows and stretches to their
+     height. Its top sits on the name's cap height (an em-based
+     `margin-top`) and its bottom sits on the CTA. The `<img>` is absolutely
+     positioned so its intrinsic height never makes the hero taller.
+   - **Viewport-height scaling:** the name size (`--hero-name`), photo
+     width (`--hero-photo-w`), page top padding (`--page-top`) and the
+     hero's internal gaps all scale with viewport height (`svh`) as well as
+     width. With width-only sizing, laptops running Windows display scaling
+     (125–150%, ~540–650px of usable height) had the CTA pushed to the
+     bottom edge and the photo spilling past the fold. Check any hero
+     change at ~1280×540 as well as on a large monitor.
+   - **Mobile:** the layout stacks in DOM order (name, photo, then text) as
+     a plain `flex-direction: column`. Don't use `column-reverse`.
+2. **Work** (`<section id="work">`) has a serif H2, then three static
+   subsections (Worldline, ESSEC & GrowthX, Personal Projects). Each has a
+   `.subhead` H3 and a ledger of project rows. **There is no accordion
+   anymore.** Everything is always visible, since recruiters won't click to
+   expand.
+3. **About** (`<section id="about" class="about-section">`) wraps:
+   - a visually-hidden H2 and the two intro paragraphs. Both are set in one
+     identical style (regular serif, same size, colour and left edge). A
+     large serif lead plus a smaller offset sans paragraph was tried, and
+     the owner found the mixed fonts, sizes and alignment disjointed.
+   - the Experience and Education ledgers,
+   - "Outside of Work".
+4. **Contact** (`<section id="contact">`) has a quiet serif line, the email
+   as the one oversized serif line, then LinkedIn and phone.
 
-**Hero and Work are both `min-height: 100vh`, content top-aligned** (not
-vertically centered — that was tried and made both sections feel like mostly
-empty space). This does two things: it keeps Work off-screen until the
-visitor scrolls (or clicks the Hero CTA), and it guarantees that when the CTA
-lands you on `#work`, About can't peek in at the bottom of the screen — the
-Work section's box is always at least one full viewport tall. If you change
-either section's content height substantially, re-check that landing on
-`#work` still shows *only* Work.
+**Hero and Work are both `min-height: 100vh`.** This keeps Work off-screen
+until the visitor scrolls (or clicks the Hero CTA). Within that height, the
+Hero's composition is vertically centred (`align-content: center`). An
+early version centred much smaller content and felt empty; at the current
+type scale, centring reads as deliberate.
 
-**Section boundaries get a divider**, not a nav: `.projects` and
-`.about-section` (the old page boundaries) get `border-top: 1px solid
-var(--border)` plus generous `padding-top`/`margin-top`. `.about-section`'s
-own top spacing was deliberately kept small (`padding-top: var(--space-6)`,
-no extra margin) because Work's forced `min-height: 100vh` already provides
-a large gap on its own — stacking a second full `--space-8` gap on top of
-that looked excessive. `.contact` has no `border-top` (removed by request —
-no divider between "Outside of Work" and Contact).
+**One type system for headings:**
+- **Section heading:** a serif H2 (`.section-title`), with no eyebrow label
+  above it. Small tracked-caps eyebrows were tried and dropped as a template
+  tell.
+- **Subsections:** every subsection uses `.subhead`. That covers Work's
+  categories and About's Experience / Education / Outside of Work.
+- **Project titles:** `.project-title` is one step smaller.
+- **Weight:** all serif display type is weight 400. Source Serif 4 is loaded
+  at 400/600 plus italic.
 
-The floating **theme toggle** (`.theme-toggle-float`, fixed top-right) is
-the only persistent UI chrome on the page — there's deliberately no
-section-jump control; one was added and then removed because a taller
-control panel ended up overlapping the Hero photo and the Work accordion's
-icons at various scroll positions. If a "jump to section" affordance is
-wanted again, keep it small enough not to repeat that.
+**Section boundaries**:
+- `.projects` and `.about-section` get a `border-top` rule plus large
+  spacing (`--space-10`). Top-level breaks are deliberately much bigger
+  than subsection breaks.
+- `.contact` has no `border-top`, removed by request (no divider between
+  "Outside of Work" and Contact). It's separated by space only.
 
-`script.js` has no per-page branching (there's only one page) — it just
-queries for elements and no-ops if something isn't present (`renderCategory`
-returns early if its panel is missing, `initAccordion`/`initScrollReveal`
-iterate over whatever `.category`/`.reveal` elements exist).
+**One column grid**: `--ledger-cols` (`4fr | 6fr | 2fr`) is shared by Work's
+rows and the credential rows, so every content column starts on the same x. Use it for anything new that sits in these
+sections.
+
+The floating **theme toggle** (`.theme-toggle-float`, fixed top-right) and
+the bottom-right back-to-top button are the only persistent chrome. The
+toggle's thumb is neutral grey and turns accent-blue only on hover. There's
+deliberately no section-jump control; one was added and then removed
+because it overlapped the Hero photo.
+
+`script.js` has no per-page branching. It queries for elements and no-ops if
+something isn't present.
 
 ### The inline theme-detection script
 
@@ -297,42 +325,65 @@ this file (before `script.js`) and renders them into the Work section. Shape:
 ```js
 {
   title: string,
-  blurb: string,        // 1-2 sentence summary shown on the card
-  tags: string[],        // short labels, rendered as pills
+  blurb: string,         // optional 1-2 sentence summary (used in place of
+                         // detail.content for non-text projects)
+  tags: string[],        // short labels, rendered as one quiet comma-separated
+                         // line above the title (not pills)
+  metric: string,        // optional — headline outcome figure for the row's
+                         // right-hand column, e.g. '€37.5M'. Must already
+                         // appear in the project's own text; never invent one.
+  metricLabel: string,   // optional — caption under the figure
   detail: {
     type: 'text',
-    content: string      // shown directly on the card
+    content: string      // the summary paragraph
   } | {
     type: 'pdf',
-    pdfUrl: string       // path to a PDF in assets/work/, e.g. 'assets/work/capstone.pdf'
+    pdfUrl: string,      // path to a PDF in assets/work/<category>/
+    cover: string        // optional — a small JPEG of one page of the deck,
+                         // next to the PDF, used as the thumbnail
   } | {
     type: 'link',
-    url: string,         // external destination (e.g. a GitHub repo) — the
-                          // thumbnail/title/tags link here, in an inner
-                          // `.project-card-link` <a> (the outer card stays
-                          // an <article>, unlike the pdf-type whole-card-link)
-    downloadUrl: string,  // optional — path to a downloadable file (e.g. in
-                          // assets/work/); renders a separate `.project-
-                          // download-btn` below the card as a sibling, not
-                          // nested inside the url link (nesting an <a>
-                          // inside an <a> is invalid HTML)
-    downloadLabel: string // optional — download button text, defaults to
-                          // 'Download file'
+    url: string,         // external destination (e.g. a GitHub repo)
+    downloadUrl: string, // optional — downloadable file in assets/work/
+    downloadLabel: string // optional — defaults to 'Download file'
   }
 }
 ```
 
+**Every project renders as the same full-width ledger row** (`renderRow()`
+in `script.js`), on the shared `--ledger-cols` grid
+(`4fr | 6fr | 2fr`): tags + title on the left; the summary, deck cover or
+links in the middle; the `metric` figure on the right (empty when a project
+has no metric — that's intentional, don't fill it). Worldline, ESSEC &
+GrowthX and Personal all use this one row system. An earlier version mixed
+bordered cards, a 3-up cover grid and links-only rows, and read as three
+templates stitched together. Don't reintroduce per-category layouts or
+bordered cards.
+
+- **`pdf`-type**: the title links to the PDF, a "PDF deck" note sits under
+  it, and the middle column shows `detail.cover` on a dark `--bg-elevated`
+  mat (so bright white and dark covers sit together), slightly dimmed at
+  rest. The cover is also a link to the PDF, hidden from assistive tech
+  because it duplicates the title link. Without a `cover`, it falls back to
+  an inline iframe preview of the PDF.
+- **`link`-type**: the title links to `detail.url`. The middle column holds
+  a primary "View on GitHub ↗" (or "Open project ↗") text link plus an
+  optional quieter download link. They are siblings, never nested, because
+  an `<a>` inside an `<a>` is invalid HTML.
+- **`text`-type**: the middle column is `detail.content`.
+
 Use `link`-type for a project whose file format can't be previewed inline the
-way a PDF can (e.g. a `.pbix` Power BI file) — link out to something that
+way a PDF can (e.g. a `.pbix` Power BI file). Link out to something that
 *can* be previewed (a GitHub repo with a README/screenshots, a hosted demo)
-and offer the raw file as a separate download rather than inventing a fake
+and offer the raw file as a separate download, rather than inventing a fake
 inline preview for it.
 
-There is no `canva` type — an earlier version supported Canva embeds, but
-the site owner isn't using Canva, so that code path was removed rather than
-kept around unused. Don't reintroduce it speculatively.
+There is no `canva` type and no `icon` type. The old placeholder-thumbnail
+system (outline SVG icons and letter glyphs on radial-glow tiles) was
+removed in the Nov 2026 design pass because it carried no information and
+read as template filler. Don't reintroduce either speculatively.
 
-`js/script.js` renders these into the DOM on `DOMContentLoaded` — it has no
+`js/script.js` renders these into the DOM on `DOMContentLoaded`. It has no
 knowledge of specific projects, only of this shape. This means:
 
 **To add a new project:** open `js/projects-data.js`, append a new object to
@@ -341,137 +392,96 @@ to change.
 
 **To add a PDF-backed project:** drop the PDF file into the matching
 category subfolder under `assets/work/` (`essec-growthx/`, `worldline/`,
-`personal/` — these mirror the three project categories), then set
+`personal/`, which mirror the three project categories). Set
 `detail: { type: 'pdf', pdfUrl: 'assets/work/<category>/<filename>.pdf' }`.
-Use clean, URL-safe filenames (lowercase, hyphens, no spaces/`&`/parens) —
-rename the source file if needed rather than encoding a messy name into the
-URL. Most confidential work projects will be `text`-type instead (no file
-to share); most School (ESSEC & GrowthX) projects are expected to be
-`pdf`-type.
+Then render one representative page to a ~960px-wide JPEG next to it (same
+basename, `.jpg`) and set `cover` to that path. Use the first page unless
+it's illegible as a thumbnail; Telmont uses page 3, its positioning map,
+because its title slide has overlapping text. The current covers were made
+with PyMuPDF (`page.get_pixmap(...)`, `jpg_quality=82`) and are 30–75KB
+each. Use clean, URL-safe filenames (lowercase, hyphens, no
+spaces/`&`/parens). Most confidential work projects will be `text`-type
+instead (no file to share).
 
-**Large PDFs**: inline preview means the whole file loads in the browser.
-Multi-tens-of-MB PDFs (a couple of the current ones are 25–55MB) will be
-slow, especially on mobile — flag this to the site owner and suggest
-compressing before adding new ones, rather than silently accepting huge
-files.
-
-Every card gets a thumbnail (`renderThumb()` in `script.js`), in this
-priority order:
-
-1. **`pdf`-type**: the PDF renders inline via an iframe (native PDF toolbar
-   hidden). Rendering is inconsistent across mobile browsers (some show a
-   blank frame or force a download instead of a preview) — so rather than
-   relying on the preview alone, **the whole card is a link** (`renderCard()`
-   builds a `pdf`-type card as `<a href={pdfUrl} target="_blank">` instead
-   of an `<article>`) — clicking anywhere, including over the preview,
-   opens the PDF. This only works because `.project-thumb iframe` has
-   `pointer-events: none`, letting the click pass through the iframe to the
-   enclosing link instead of being captured by the PDF's own document.
-   There's no separate "Open PDF" link element anymore — don't add one back
-   (a nested `<a>` inside the card-link would be invalid HTML).
-1a. **`link`-type**: same idea as `pdf`, but the destination isn't
-   iframe-able — thumbnail/title/tags sit inside an inner `<a
-   class="project-card-link">` pointing at `detail.url` (e.g. a GitHub
-   repo), and if `detail.downloadUrl` is set, a separate `<a
-   class="project-download-btn">` (styled as an outlined button, reusing
-   the `.btn` base class) is appended below as a sibling — not nested
-   inside the card-link, since a nested `<a>` would be invalid HTML.
-   `renderThumb()` treats `link`-type the same as any non-`pdf` type: it
-   falls through to the `icon`/letter-glyph logic below.
-2. **`icon` field set** (any detail type, typically `text`-type projects):
-   renders one of the hand-drawn outline SVGs from the `ICONS` map in
-   `script.js` (same stroke style as the About-page hobby icons — `viewBox
-   0 0 24 24`, `stroke="currentColor"`, `stroke-width="1.6"`, round caps/
-   joins), on a soft radial-glow tile (`.project-thumb-placeholder`; not a
-   photo/screenshot — deliberately abstract, tried a diagonal-line pattern
-   first and replaced it with this per the site owner). Pick or add an icon
-   that thematically fits the project (e.g. `growth` for a market-sizing/
-   strategy project, `ai` for AI work, `pos` for a payments-terminal
-   project) rather than reusing one arbitrarily. To add a new icon: add a
-   key to `ICONS` in `script.js`, then reference it via `icon: '<key>'` on
-   the project object.
-3. **Neither**: falls back to the same radial-glow tile with a generated
-   letter glyph (taken from the project's first tag or title) instead of an
-   icon.
-
-There's no `image` field in the data model — if you want a real screenshot
-on a project, that's the place to extend the shape and `renderThumb()`
-together.
+**Large PDFs**: with covers, the page never loads the PDF itself until it is
+clicked, so size only affects the click-through. A couple of the current
+PDFs are 25–55MB, which is still slow to open on mobile. Flag this to the
+site owner and suggest compressing before adding new ones.
 
 **Empty categories get a "coming soon" message, not fake placeholders.**
 `renderCategory()` checks `projects.length` and, if empty, renders a single
-centered `.category-empty` message ("Some great work coming soon!") instead
-of iterating an empty array. Don't add placeholder project objects back in
-to "fill" an empty category — leave the array empty and let the message do
-its job until there's real content.
+`.category-empty` message ("Some great work coming soon!"). Don't add
+placeholder project objects to "fill" an empty category.
 
 **To update credentials (education/work experience):** edit the `<li
 class="timeline-item">` entries directly in `index.html`, inside the About
-section's `.about-columns`. Each item is `.timeline-logo` (small logo/
-monogram tile), then a `.timeline-text` wrapper containing `.timeline-org`
-(bold) and `.timeline-title` (role/degree, below) — no dates. There is no
-data file for these — they're simple enough to stay as markup.
+section's `.about-columns`. Each item is `.timeline-logo` (logo tile), then a
+`.timeline-text` wrapper containing `.timeline-org` (bold) and
+`.timeline-title` (role/degree). There are no dates. `.timeline-text` is
+`display: contents`, so org and role sit directly on the shared
+`--ledger-cols` grid: org in the first column with the logo in its left
+gutter, and the role starting on the same x as Work's summaries.
+Experience and Education are stacked full-width ledgers, not side-by-side
+columns; side by side, a 2-item list next to a 3-item list left a visible
+hole.
 
 **About the `.timeline-logo` tiles:** each renders a real logo image from
 `assets/logos/` (`essec.jpg`, `growthx.webp`, `icici-lombard.jpg`,
 `manipal.jpg`, `worldline.webp`). The tile background is intentionally
-white (`#fff`), not the theme background color, because the source logos mix
-solid-color and transparent/white backgrounds — a white chip keeps every
-logo legible regardless. There's no padding inside the tile — logos render
-at full size via `object-fit: contain` so they fill the frame, in their real
-colors at all times (grayscale/dimming by default was tried and explicitly
-rejected). Hovering the row (`.timeline-item:hover`) lifts the tile
-slightly and adds a soft accent-blue glow — this is the site's one
-"highlight" treatment for the logo strip; keep it to this single subtle
-effect rather than adding more (per an explicit "classy, not gimmicky"
-request). To add a new institution logo, drop the image in
-`assets/logos/` and add an `<img>` inside a `.timeline-logo` div, same
-pattern as the existing entries.
+white (`#fff`), because the source logos mix solid-color and
+transparent/white backgrounds. There's no padding inside the tile, and logos
+always show in their real colors. Grayscale/dimming by default was tried and
+explicitly rejected by the site owner. Design critiques keep suggesting
+monochrome logos, so treat that as the owner's call, not yours. Hovering the
+row lifts the tile slightly with a soft accent glow; keep it to this single
+subtle effect.
 
-**To update contact info:** edit the `.contact-row` entries inside the
-Contact section in `index.html`. The `<footer class="site-footer">` no
-longer duplicates this — it was simplified to just the text "Harsha's
-Portfolio" (the old footer's three contact links were removed once the
-Contact section itself sat directly above it on the same page), so it
-doesn't need to be kept in sync with contact info changes anymore.
+**To update contact info:** edit the Contact section in `index.html`. The
+email is `.contact-primary` (the one oversized serif line, the page's
+finale). LinkedIn and phone are `.contact-row` entries inside
+`.contact-secondary`. The phone number is displayed grouped
+(`+33 7 45 61 28 85`) while the `tel:` href stays unformatted. The footer
+is just `© 2026 Sai Harsha Malla` and doesn't duplicate contact info.
 
 ## Current state / placeholders
 
 - **`school` (ESSEC & GrowthX) projects are real**: three PDF-backed
   projects (Telmont Marketing Strategy, UiPath Marketing Strategy, Groww
-  Onboarding Breakdown), each `pdf`-type with no `blurb` (title + preview
-  only, by explicit request).
+  Onboarding Breakdown), each `pdf`-type with a `cover` JPEG and no `blurb`
+  (title + cover only, by explicit request).
 - **`work` (Worldline) projects are real**: three `text`-type projects
-  (Strategy & Business Potential - Nordics, AI Tooling for Enterprise GTM,
-  SoftPOS Business Case — France), confidential so no files — each is a
-  single ~40-60 word paragraph in `detail.content`, no separate `blurb`
-  (same "let the one summary carry the card" pattern as the PDF projects).
-  Each also has an `icon` (`growth`, `ai`, `pos` respectively) chosen to
-  thematically match the project. Keep new `work` entries in this same word
-  range unless told otherwise.
-- **`personal` has one real project**: "Data Jobs Dashboard - PowerBI",
-  `link`-type (a `.pbix` can't be previewed inline like a PDF) pointing at
-  its GitHub repo (README + screenshots), with a separate download button
-  for the raw `.pbix` (in `assets/work/personal/`). No `blurb` — title +
-  link carries the card, same pattern as the PDF projects. Add further
-  real personal projects the same way; if the array is ever empty again,
-  `renderCategory()` falls back to the "Some great work coming soon!"
-  message (see the Project Data Model section above) — don't add
-  placeholder project objects to fill it.
-- **About section has real content throughout**: the two intro paragraphs
-  (now horizontally centered as a single ~640px column with justified text,
-  since it lost its photo when that moved to the Hero), Experience/Education
-  (with real institution logos), and the three "Outside of Work" hobby cards
-  (Running, Vibe Coding, Cooking — each with a small outline SVG icon via
-  `.hobby-icon`, inline in the markup, not an icon library) are all real. In
-  the intro, "payments and fintech" is highlighted in
-  accent color (`.text-accent`) — keep this as the inline text highlight
-  on the page rather than adding more.
-- Real content wired in: name, headline, current role on Hero, full About
-  section (intro, experience/education with logos, hobbies), and contact
-  links (LinkedIn, phone, email) in the Contact section.
-- There is no resume/CV download button — this was an explicit choice (the
+  (Strategy & Business Potential — Nordics, AI Tooling for Enterprise GTM,
+  SoftPOS Business Case — France). They are confidential, so there are no
+  files. Each is a single ~40-60 word paragraph in `detail.content`. Nordics
+  and SoftPOS carry `metric`/`metricLabel` (€37.5M / €8.37M) taken verbatim
+  from their own text. AI Tooling has no figure, so its figure column stays
+  empty; don't invent one. Keep new `work` entries in this word range unless
+  told otherwise.
+- **`personal` has one real project**: "Data Jobs Dashboard — PowerBI",
+  `link`-type pointing at its GitHub repo, with a download link for the raw
+  `.pbix` (in `assets/work/personal/`). It has no summary yet; if the owner
+  provides one, add it as `blurb`.
+- **About section has real content throughout**:
+  - two intro paragraphs in one matching serif style,
+  - the Experience and Education ledgers, with real institution logos. The
+    Worldline role reads "GTM AI Enablement Specialist" (owner's wording).
+    The hero meta line keeps the shorter "GTM AI Enablement — Worldline".
+  - the three "Outside of Work" items (Running, Vibe Coding, Cooking). These
+    are plain text columns; the old outline icons were removed.
+
+  In the first paragraph, "payments and fintech" is the page's one inline
+  highlight (`.text-accent`: accent color, italic). Keep it as the only one.
+- There is no resume/CV download button. This was an explicit choice (the
   site itself is meant to stand in for the resume).
+- **Copy the owner may want to revisit** (flagged repeatedly by design
+  critique; left untouched because copy is the owner's call):
+  - "curious" appears in both the Hero headline and the About lead.
+  - The exclamation marks in "…quick coffee chat!" and "Vibe coded this
+    portfolio!".
+  - "Watch this space" and "Love trying out new cuisines and recipes" are
+    generic.
+  - "What I've been working on lately" could be something more specific.
+  - The `.edu` email is a fragile long-term contact.
 
 ## A note on `.superpowers/`
 

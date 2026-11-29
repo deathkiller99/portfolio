@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://portfolio-harsha9987.vercel.app/assets/photo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -32,53 +32,48 @@
 
 <main class="main">
   <section class="hero reveal" id="hero">
-    <h1 class="name">Sai Harsha Malla</h1>
+    <h1 class="name">Sai Harsha <span class="name-line">Malla</span></h1>
     <div class="hero-photo">
-      <img src="assets/photo.jpg" alt="Sai Harsha Malla" width="280" height="280">
+      <img src="assets/photo.jpg" alt="Sai Harsha Malla" width="400" height="640">
     </div>
     <div class="hero-text">
       <p class="headline">A curious AI-native operator looking to own problems, solve them, and make a positive impact.</p>
-      <div class="role-highlight">
-        <span class="role-highlight-line">GTM AI Enablement &mdash; Worldline</span>
-        <span class="role-highlight-line is-secondary">ESSEC Business School</span>
-      </div>
-      <a class="btn btn-primary hero-cta" href="#work">View my work &rarr;</a>
+      <p class="hero-meta">
+        <span class="hero-meta-item is-primary">GTM AI Enablement &mdash; Worldline</span>
+        <span class="hero-meta-item">ESSEC Business School</span>
+      </p>
+      <a class="hero-cta" href="#work">View my work <span class="hero-cta-arrow" aria-hidden="true">&darr;</span></a>
     </div>
   </section>
 
-  <section class="projects" aria-label="Projects" id="work">
-    <h2 class="projects-heading">What I&rsquo;ve been working on lately</h2>
+  <section class="projects" aria-labelledby="work-title" id="work">
+    <header class="section-head">
+      <h2 class="section-title" id="work-title">What I&rsquo;ve been working on lately</h2>
+    </header>
 
-    <div class="category reveal" data-category="work">
-      <button class="category-toggle" aria-expanded="false" aria-controls="panel-work">
-        <span class="category-label">Worldline</span>
-        <span class="category-icon" aria-hidden="true"></span>
-      </button>
-      <div class="category-panel" id="panel-work" data-panel="work" hidden><div class="category-panel-grid"></div></div>
-    </div>
+    <section class="category reveal" aria-labelledby="cat-work">
+      <h3 class="subhead" id="cat-work">Worldline</h3>
+      <div class="category-panel" data-panel="work"></div>
+    </section>
 
-    <div class="category reveal" data-category="school">
-      <button class="category-toggle" aria-expanded="false" aria-controls="panel-school">
-        <span class="category-label">ESSEC &amp; GrowthX</span>
-        <span class="category-icon" aria-hidden="true"></span>
-      </button>
-      <div class="category-panel" id="panel-school" data-panel="school" hidden><div class="category-panel-grid"></div></div>
-    </div>
+    <section class="category reveal" aria-labelledby="cat-school">
+      <h3 class="subhead" id="cat-school">ESSEC &amp; GrowthX</h3>
+      <div class="category-panel" data-panel="school"></div>
+    </section>
 
-    <div class="category reveal" data-category="personal">
-      <button class="category-toggle" aria-expanded="false" aria-controls="panel-personal">
-        <span class="category-label">Personal Projects</span>
-        <span class="category-icon" aria-hidden="true"></span>
-      </button>
-      <div class="category-panel" id="panel-personal" data-panel="personal" hidden><div class="category-panel-grid"></div></div>
-    </div>
+    <section class="category reveal" aria-labelledby="cat-personal">
+      <h3 class="subhead" id="cat-personal">Personal Projects</h3>
+      <div class="category-panel" data-panel="personal"></div>
+    </section>
   </section>
 
   <section id="about" class="about-section">
 
-    <section class="about-intro reveal">
+    <section class="about-intro reveal" aria-labelledby="about-title">
+      <header class="section-head">
+        <h2 class="visually-hidden" id="about-title">About</h2>
+      </header>
       <div class="about-intro-text">
-        <h2 class="about-heading">About</h2>
         <p>I&rsquo;m a curious AI operator with 5 years across the <span class="text-accent">payments and fintech</span> space, from building backend payment systems to shaping Product and GTM strategy.</p>
         <p>I am currently the AI Enablement Specialist for GTM at Worldline, enhancing workflows such as content generation, sales enablement, and internal reporting.</p>
       </div>
@@ -86,13 +81,13 @@
 
     <section class="about-columns reveal">
       <div>
-        <h2 class="section-heading">Experience</h2>
+        <h3 class="subhead">Experience</h3>
         <ul class="timeline">
           <li class="timeline-item">
             <div class="timeline-logo"><img src="assets/logos/worldline.webp" alt="Worldline logo"></div>
             <div class="timeline-text">
               <div class="timeline-org">Worldline</div>
-              <div class="timeline-title">GTM AI Enablement</div>
+              <div class="timeline-title">GTM AI Enablement Specialist</div>
             </div>
           </li>
           <li class="timeline-item">
@@ -105,7 +100,7 @@
         </ul>
       </div>
       <div>
-        <h2 class="section-heading">Education</h2>
+        <h3 class="subhead">Education</h3>
         <ul class="timeline">
           <li class="timeline-item">
             <div class="timeline-logo"><img src="assets/logos/essec.jpg" alt="ESSEC Business School logo"></div>
@@ -133,35 +128,17 @@
     </section>
 
     <section class="hobbies-section reveal">
-      <h2 class="section-heading">Outside of Work</h2>
+      <h3 class="subhead">Outside of Work</h3>
       <div class="hobbies-list">
         <div class="hobby">
-          <svg class="hobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="15" cy="5" r="1.6"/>
-            <path d="M12.5 8l-2 3 2.5 2-1 4"/>
-            <path d="M13 11l3 1.5 2 3"/>
-            <path d="M10.5 11l-3 1"/>
-            <path d="M3 16h2M2.5 19h3"/>
-          </svg>
           <div class="hobby-title">Running</div>
           <div class="hobby-desc">Finished my first two 10Ks recently, preparing for my first half-marathon.</div>
         </div>
         <div class="hobby">
-          <svg class="hobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="8 6 3 12 8 18"/>
-            <polyline points="16 6 21 12 16 18"/>
-            <line x1="14" y1="4" x2="10" y2="20"/>
-          </svg>
           <div class="hobby-title">Vibe Coding</div>
           <div class="hobby-desc">Vibe coded this portfolio! Watch this space for more of my work.</div>
         </div>
         <div class="hobby">
-          <svg class="hobby-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 11h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6z"/>
-            <path d="M2 11h20"/>
-            <path d="M8 11V8M16 11V8"/>
-            <path d="M9 4c0 1-1 1-1 2M13 4c0 1-1 1-1 2M17 4c0 1-1 1-1 2"/>
-          </svg>
           <div class="hobby-title">Cooking</div>
           <div class="hobby-desc">Love trying out new cuisines and recipes.</div>
         </div>
@@ -170,28 +147,32 @@
 
   </section>
 
-  <section class="contact reveal" id="contact">
-    <h2 class="contact-headline">Always open to a stimulating conversation or a quick coffee chat!</h2>
+  <section class="contact reveal" id="contact" aria-labelledby="contact-title">
+    <header class="section-head">
+      <h2 class="section-title" id="contact-title">Always open to a stimulating conversation or a quick coffee chat!</h2>
+    </header>
 
     <div class="contact-list">
-      <a class="contact-row" href="https://www.linkedin.com/in/saiharshamalla/" target="_blank" rel="noopener">
-        <span class="contact-row-label">LinkedIn</span>
-        <span class="contact-row-value">saiharshamalla</span>
+      <a class="contact-primary" href="mailto:harsha.malla@essec.edu">
+        <span class="contact-label">Email</span>
+        <span class="contact-primary-value">harsha.malla@essec.edu</span>
       </a>
-      <a class="contact-row" href="tel:+33745612885">
-        <span class="contact-row-label">Phone</span>
-        <span class="contact-row-value">+33 (0)745612885</span>
-      </a>
-      <a class="contact-row" href="mailto:harsha.malla@essec.edu">
-        <span class="contact-row-label">Email</span>
-        <span class="contact-row-value">harsha.malla@essec.edu</span>
-      </a>
+      <div class="contact-secondary">
+        <a class="contact-row" href="https://www.linkedin.com/in/saiharshamalla/" target="_blank" rel="noopener">
+          <span class="contact-label">LinkedIn</span>
+          <span class="contact-row-value">in/saiharshamalla</span>
+        </a>
+        <a class="contact-row" href="tel:+33745612885">
+          <span class="contact-label">Phone</span>
+          <span class="contact-row-value">+33 7 45 61 28 85</span>
+        </a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <span>Harsha&rsquo;s Portfolio</span>
+  <span>&copy; 2026 Sai Harsha Malla</span>
 </footer>
 
 <a href="#hero" class="back-to-top" aria-label="Back to top">
