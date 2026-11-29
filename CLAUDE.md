@@ -266,7 +266,7 @@ token value — don't hardcode a new color/spacing value at the point of use.
 
 ## Content conventions
 
-- **Headline/positioning statement** (currently: *"A curious and analytical
+- **Headline/positioning statement** (currently: *"A curious AI-native
   operator looking to own problems, solve them, and make a positive
   impact."*) is deliberately **generic and values-driven** — it does not name
   an industry (e.g. fintech, payments) or a job function. This was an
@@ -464,8 +464,8 @@ doesn't need to be kept in sync with contact info changes anymore.
   (with real institution logos), and the three "Outside of Work" hobby cards
   (Running, Vibe Coding, Cooking — each with a small outline SVG icon via
   `.hobby-icon`, inline in the markup, not an icon library) are all real. In
-  the intro, "payments and fintech" and "AI native" are highlighted in
-  accent color (`.text-accent`) — keep these as the inline text highlights
+  the intro, "payments and fintech" is highlighted in
+  accent color (`.text-accent`) — keep this as the inline text highlight
   on the page rather than adding more.
 - Real content wired in: name, headline, current role on Hero, full About
   section (intro, experience/education with logos, hobbies), and contact
