@@ -469,8 +469,11 @@ is just `© 2026 Sai Harsha Malla` and doesn't duplicate contact info.
   - the three "Outside of Work" items (Running, Vibe Coding, Cooking). These
     are plain text columns; the old outline icons were removed.
 
-  In the first paragraph, "payments and fintech" is the page's one inline
-  highlight (`.text-accent`: accent color, italic). Keep it as the only one.
+  The intro has two inline highlights (`.text-accent`: accent color,
+  italic): "curious AI operator" in the first paragraph and "AI
+  Enablement Specialist for GTM" in the second. These were chosen by the
+  owner and replaced an earlier highlight on "payments and fintech". Don't
+  add more.
 - There is no resume/CV download button. This was an explicit choice (the
   site itself is meant to stand in for the resume).
 - **Copy the owner may want to revisit** (flagged repeatedly by design
