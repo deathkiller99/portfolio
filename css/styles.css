@@ -556,6 +556,12 @@ ul { list-style: none; margin: 0; padding: 0; }
   color: var(--text-faint);
 }
 
+/* Most bodies hold one item; when a row stacks summary, cover and links,
+   space them apart. Single-child bodies are unaffected. */
+.project-row-body > * + * {
+  margin-top: var(--space-5);
+}
+
 .project-blurb {
   font-size: 16px;
   line-height: 1.65;

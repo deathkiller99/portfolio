@@ -27,6 +27,16 @@
  *     type: 'link',
  *     url: string,          // external destination (e.g. a GitHub repo) —
  *                           // title/tags link here
+ *     label: string,        // optional — primary link text. Defaults to
+ *                           // 'View on GitHub' for github.com URLs, else
+ *                           // 'Open project'
+ *     cover: string,        // optional — thumbnail image (e.g. in
+ *                           // assets/work/personal/), shown on the same 16:10
+ *                           // mat as PDF covers and linking to `url`
+ *     links: [              // optional — extra external links, rendered as
+ *       { label: string,    // secondary links (new tab, with ↗) after the
+ *         url: string }     // primary one, in this order
+ *     ],
  *     downloadUrl: string,  // optional — path to a downloadable file (e.g.
  *                           // in assets/work/); renders a separate download
  *                           // button below the card, since a file type like
@@ -85,18 +95,35 @@ window.PROJECTS = {
         pdfUrl: 'assets/work/essec-growthx/uipath-marketing-strategy.pdf',
         cover: 'assets/work/essec-growthx/uipath-marketing-strategy.jpg'
       }
-    },
-    {
-      title: 'Groww Onboarding Breakdown',
-      tags: ['GrowthX', 'Onboarding'],
-      detail: {
-        type: 'pdf',
-        pdfUrl: 'assets/work/essec-growthx/groww-onboarding-breakdown.pdf',
-        cover: 'assets/work/essec-growthx/groww-onboarding-breakdown.jpg'
-      }
     }
   ],
   personal: [
+    {
+      title: 'GTM Revenue Engine — Merchant Activation',
+      tags: ['GTM Engineering', 'Payments', 'Automation'],
+      blurb: 'I designed a merchant activation engine for a fictional card acquirer. It finds signed merchants stuck before their first transaction, diagnoses why, and routes each to an owner as daily CRM tasks via n8n. On synthetic data it diagnosed 95% of blockers correctly, against 56% from rep notes. Built with Claude Code.',
+      metric: '95%',
+      metricLabel: 'blockers diagnosed correctly, on synthetic data',
+      detail: {
+        type: 'link',
+        url: 'https://meridune-gtm-revenue-engine.streamlit.app/',
+        label: 'Open live dashboard',
+        cover: 'assets/work/personal/gtm-revenue-engine.jpg',
+        links: [
+          { label: 'View on GitHub', url: 'https://github.com/deathkiller99/meridune-gtm-revenue-engine' },
+          { label: 'One-page summary', url: 'https://github.com/deathkiller99/meridune-gtm-revenue-engine/blob/main/docs/one-pager.md' }
+        ]
+      }
+    },
+    {
+      title: 'Groww Onboarding Breakdown',
+      tags: ['Product Teardown', 'Onboarding'],
+      detail: {
+        type: 'pdf',
+        pdfUrl: 'assets/work/personal/groww-onboarding-breakdown.pdf',
+        cover: 'assets/work/personal/groww-onboarding-breakdown.jpg'
+      }
+    },
     {
       title: 'Data Jobs Dashboard — PowerBI',
       tags: ['PowerBI', 'Analytics', 'Dashboard'],

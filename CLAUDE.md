@@ -63,7 +63,7 @@ Portfolio/
 │   ├── photo.jpg            # used once, in the Hero section
 │   ├── logos/                # institution logos used in About (essec.jpg, growthx.webp, etc.)
 │   └── work/                  # PDFs (+ their cover JPEGs) for pdf-type projects, one subfolder per category:
-│       ├── essec-growthx/      #   school-category PDFs
+│       ├── essec-growthx/      #   school-category PDFs (folder name kept from the old heading)
 │       ├── worldline/           #   work-category PDFs
 │       └── personal/             #   personal-category PDFs
 ├── vercel.json               # X-Robots-Tag override (see Tech stack & hosting)
@@ -100,7 +100,8 @@ scroll down `index.html`:
    - **Mobile:** the layout stacks in DOM order (name, photo, then text) as
      a plain `flex-direction: column`. Don't use `column-reverse`.
 2. **Work** (`<section id="work">`) has a serif H2, then three static
-   subsections (Worldline, ESSEC & GrowthX, Personal Projects). Each has a
+   subsections, in this order (owner's choice): Worldline, Personal
+   Projects, ESSEC. Each has a
    `.subhead` H3 and a ledger of project rows. **There is no accordion
    anymore.** Everything is always visible, since recruiters won't click to
    expand.
@@ -344,6 +345,10 @@ this file (before `script.js`) and renders them into the Work section. Shape:
   } | {
     type: 'link',
     url: string,         // external destination (e.g. a GitHub repo)
+    label: string,       // optional — primary link text (default 'View on
+                         // GitHub' for github.com, else 'Open project')
+    cover: string,       // optional — thumbnail JPEG, linking to `url`
+    links: [{ label, url }], // optional — secondary external links
     downloadUrl: string, // optional — downloadable file in assets/work/
     downloadLabel: string // optional — defaults to 'Download file'
   }
@@ -354,8 +359,8 @@ this file (before `script.js`) and renders them into the Work section. Shape:
 in `script.js`), on the shared `--ledger-cols` grid
 (`4fr | 6fr | 2fr`): tags + title on the left; the summary, deck cover or
 links in the middle; the `metric` figure on the right (empty when a project
-has no metric — that's intentional, don't fill it). Worldline, ESSEC &
-GrowthX and Personal all use this one row system. An earlier version mixed
+has no metric — that's intentional, don't fill it). Worldline, Personal
+and ESSEC all use this one row system. An earlier version mixed
 bordered cards, a 3-up cover grid and links-only rows, and read as three
 templates stitched together. Don't reintroduce per-category layouts or
 bordered cards.
@@ -366,10 +371,15 @@ bordered cards.
   rest. The cover is also a link to the PDF, hidden from assistive tech
   because it duplicates the title link. Without a `cover`, it falls back to
   an inline iframe preview of the PDF.
-- **`link`-type**: the title links to `detail.url`. The middle column holds
-  a primary "View on GitHub ↗" (or "Open project ↗") text link plus an
-  optional quieter download link. They are siblings, never nested, because
-  an `<a>` inside an `<a>` is invalid HTML.
+- **`link`-type**: the title links to `detail.url`. The middle column holds,
+  in order: the `blurb` (if any), the `detail.cover` thumbnail on the same
+  mat as PDF covers (if any, linking to `detail.url`, decorative like PDF
+  covers), then the links. The links are a primary text link (`detail.label`,
+  defaulting to "View on GitHub ↗" or "Open project ↗"), any
+  `detail.links` as quieter secondary external links with ↗, then the
+  optional download link. They are siblings, never nested, because an `<a>`
+  inside an `<a>` is invalid HTML. When a body holds more than one item,
+  `.project-row-body > * + *` spaces them apart.
 - **`text`-type**: the middle column is `detail.content`.
 
 Use `link`-type for a project whose file format can't be previewed inline the
@@ -445,10 +455,12 @@ is just `© 2026 Sai Harsha Malla` and doesn't duplicate contact info.
 
 ## Current state / placeholders
 
-- **`school` (ESSEC & GrowthX) projects are real**: three PDF-backed
-  projects (Telmont Marketing Strategy, UiPath Marketing Strategy, Groww
-  Onboarding Breakdown), each `pdf`-type with a `cover` JPEG and no `blurb`
-  (title + cover only, by explicit request).
+- **`school` (heading "ESSEC") projects are real**: two PDF-backed
+  projects (Telmont Marketing Strategy, UiPath Marketing Strategy), each
+  `pdf`-type with a `cover` JPEG and no `blurb` (title + cover only, by
+  explicit request). The heading was "ESSEC & GrowthX" until the GrowthX
+  Groww teardown moved to Personal; GrowthX still appears in About's
+  Education ledger.
 - **`work` (Worldline) projects are real**: three `text`-type projects
   (Strategy & Business Potential — Nordics, AI Tooling for Enterprise GTM,
   SoftPOS Business Case — France). They are confidential, so there are no
@@ -457,10 +469,21 @@ is just `© 2026 Sai Harsha Malla` and doesn't duplicate contact info.
   from their own text. AI Tooling has no figure, so its figure column stays
   empty; don't invent one. Keep new `work` entries in this word range unless
   told otherwise.
-- **`personal` has one real project**: "Data Jobs Dashboard — PowerBI",
-  `link`-type pointing at its GitHub repo, with a download link for the raw
-  `.pbix` (in `assets/work/personal/`). It has no summary yet; if the owner
-  provides one, add it as `blurb`.
+- **`personal` has three real projects**, in this order:
+  - "GTM Revenue Engine — Merchant Activation" (first), `link`-type to its
+    live Streamlit dashboard, with a cover (`assets/work/personal/
+    gtm-revenue-engine.jpg`), GitHub and one-pager links, and a `95%`
+    metric. It is an independent project about a **fictional** acquirer
+    (Meridune Payments) on **synthetic** data, unrelated to Worldline. Keep
+    it out of `work`, keep "fictional"/"synthetic" and "Built with Claude
+    Code" in its copy, and don't add its simulated revenue figure.
+  - "Groww Onboarding Breakdown", `pdf`-type with a cover, tags "Product
+    Teardown, Onboarding", no `blurb`. Originally a GrowthX assignment;
+    the owner moved it here from `school`.
+  - "Data Jobs Dashboard — PowerBI", `link`-type pointing at its GitHub
+    repo, with a download link for the raw `.pbix` (in
+    `assets/work/personal/`). It has no summary yet; if the owner provides
+    one, add it as `blurb`.
 - **About section has real content throughout**:
   - two intro paragraphs in one matching serif style,
   - the Experience and Education ledgers, with real institution logos. The

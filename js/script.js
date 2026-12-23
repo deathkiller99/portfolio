@@ -23,25 +23,26 @@
     return a;
   }
 
-  // The deck's own cover/positioning page (detail.cover, a small JPEG next
-  // to the PDF) on a dark mat. Falls back to an inline iframe preview of
-  // the PDF when no cover image exists. Decorative duplicate of the title
-  // link, so it's hidden from assistive tech and the tab order.
-  function renderCover(project) {
-    const link = externalLink('project-thumb', project.detail.pdfUrl);
+  // A thumbnail (detail.cover, a small JPEG) on a dark mat, linking to
+  // `href`: the PDF for pdf projects, detail.url for link projects. With no
+  // cover, a PDF falls back to an inline iframe preview of itself (pass
+  // `pdfUrl`). Decorative duplicate of the title link, so it's hidden from
+  // assistive tech and the tab order.
+  function renderCover(href, cover, pdfUrl) {
+    const link = externalLink('project-thumb', href);
     link.setAttribute('aria-hidden', 'true');
     link.tabIndex = -1;
 
-    if (project.detail.cover) {
+    if (cover) {
       const img = el('img');
-      img.src = project.detail.cover;
+      img.src = cover;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
       link.appendChild(img);
     } else {
       const iframe = el('iframe');
-      iframe.src = project.detail.pdfUrl + '#toolbar=0&navpanes=0';
+      iframe.src = pdfUrl + '#toolbar=0&navpanes=0';
       iframe.loading = 'lazy';
       iframe.tabIndex = -1;
       link.appendChild(iframe);
@@ -49,14 +50,24 @@
     return link;
   }
 
-  function renderLinks(project) {
-    const links = el('div', 'project-links');
-    const open = externalLink('project-link is-primary', project.detail.url,
-      /github\.com/.test(project.detail.url) ? 'View on GitHub' : 'Open project');
+  function arrowLink(className, href, text) {
+    const a = externalLink(className, href, text);
     const arrow = el('span', 'project-link-arrow', '↗');
     arrow.setAttribute('aria-hidden', 'true');
-    open.appendChild(arrow);
-    links.appendChild(open);
+    a.appendChild(arrow);
+    return a;
+  }
+
+  function renderLinks(project) {
+    const detail = project.detail;
+    const links = el('div', 'project-links');
+    links.appendChild(arrowLink('project-link is-primary', detail.url,
+      detail.label || (/github\.com/.test(detail.url) ? 'View on GitHub' : 'Open project')));
+
+    // Optional secondary external links, in the order given.
+    (detail.links || []).forEach(function (item) {
+      links.appendChild(arrowLink('project-link', item.url, item.label));
+    });
 
     // Download is a sibling link, never nested (<a> in <a> is invalid).
     if (project.detail.downloadUrl) {
@@ -91,8 +102,13 @@
     const body = el('div', 'project-row-body');
     const summary = project.blurb || (type === 'text' && project.detail.content);
     if (summary) body.appendChild(el('p', 'project-blurb', summary));
-    if (type === 'pdf') body.appendChild(renderCover(project));
-    if (type === 'link') body.appendChild(renderLinks(project));
+    if (type === 'pdf') {
+      body.appendChild(renderCover(project.detail.pdfUrl, project.detail.cover, project.detail.pdfUrl));
+    }
+    if (type === 'link') {
+      if (project.detail.cover) body.appendChild(renderCover(project.detail.url, project.detail.cover));
+      body.appendChild(renderLinks(project));
+    }
     row.appendChild(body);
 
     const figure = el('div', 'project-figure');
